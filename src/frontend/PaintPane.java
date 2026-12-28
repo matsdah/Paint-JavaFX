@@ -1,6 +1,5 @@
 package src.frontend;
-import javafx.geometry.Pos;
-import javafx.scene.Node;
+import javafx.beans.binding.Bindings;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import src.backend.CanvasFigure;
@@ -8,7 +7,6 @@ import src.backend.CanvasState;
 import src.backend.model.*;
 import src.backend.model.Border;
 import src.backend.model.effects.EffectType;
-import javafx.geometry.Insets;
 import javafx.scene.Cursor;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
@@ -27,22 +25,20 @@ public class PaintPane extends BorderPane{
 	private final ToggleButton circleButton = new ToggleButton("Círculo");
 	private final ToggleButton squareButton = new ToggleButton("Cuadrado");
 	private final ToggleButton ellipseButton = new ToggleButton("Elipse");
-	private final ToggleButton deleteButton = new ToggleButton("Borrar");
+	private final Button deleteButton = new Button("Borrar");
 	private final ChoiceBox<Border> borderStyleChooser = new ChoiceBox<>();
-	private final Button copyFormatButton = new Button("Copiar Fmt.");
-	private final Button pasteFormatButton = new Button("Pegar Fmt.");
+	private final Button copyFormatButton = new Button("Copiar");
+	private final Button pasteFormatButton = new Button("Pegar");
 
-	private final ToggleButton divideByLengthButton = new ToggleButton("Dividir An.");
-	private final ToggleButton divideByHeightButton = new ToggleButton("Dividir Al.");
-	private final ToggleButton multiplyButton = new ToggleButton("Multiplicar");
-	private final ToggleButton moveToButton = new ToggleButton("Trasladar");
+	private final Button divideByLengthButton = new Button("Dividir a lo ancho");
+	private final Button divideByHeightButton = new Button("Dividir a lo alto");
+	private final Button multiplyButton = new Button("Multiplicar");
+	private final Button moveToButton = new Button("Trasladar");
 
-	private final Label effectsLabel = createTitleLabel("Efectos:");
-	private final CheckBox lightenCheckbox = new CheckBox("Aclaramiento");
-	private final CheckBox darkenCheckbox = new CheckBox("Oscurecimiento");
-	private final CheckBox mirrorHCheckbox = new CheckBox("Espejo Horizontal");
-	private final CheckBox mirrorVCheckbox = new CheckBox("Espejo Vertical");
-	private final HBox effectsRow = buildCheckboxRow(lightenCheckbox, darkenCheckbox, mirrorHCheckbox, mirrorVCheckbox);
+	private final CheckBox lightenCheckbox = new CheckBox("Aclarar");
+	private final CheckBox darkenCheckbox = new CheckBox("Oscurecer");
+	private final CheckBox mirrorHCheckbox = new CheckBox("Espejo horizontal");
+	private final CheckBox mirrorVCheckbox = new CheckBox("Espejo vertical");
 
 	private final Map<CheckBox, EffectType> effectMap = new HashMap<>();
 	private final Map<ToggleButton, FigureFactory> figureFactories = new HashMap<>();
@@ -61,9 +57,11 @@ public class PaintPane extends BorderPane{
 		effectMap.put(mirrorVCheckbox, EffectType.VERTICAL_MIRROR);
 	}
 
-	private final ColorPicker fillColorPicker = new ColorPicker(javafx.scene.paint.Color.YELLOW);
+	private final ColorPicker fillColorPicker = new ColorPicker(Theme.DEFAULT_FILL);
 
 	private Point startPoint;
+	/** Figura en construcción: se muestra mientras se arrastra y se agrega al lienzo al soltar. */
+	private CanvasFigure previewFigure;
 	private CanvasFigure selectedFigure;
 	private final StatusPane statusPane;
 
@@ -72,47 +70,85 @@ public class PaintPane extends BorderPane{
 		static Border borderStyle;
 	}
 
-	private HBox buildCheckboxRow(CheckBox... boxes){
-		HBox box = new HBox(10);
-		box.setPadding(new Insets(5));
-		box.getChildren().addAll(boxes);
-		return box;
+	private void initToolButton(ButtonBase button, ToolIcon icon){
+		button.setGraphic(icon.createNode());
+		button.getStyleClass().add("tool-button");
+		button.setMaxWidth(Double.MAX_VALUE);
+		button.setCursor(Cursor.HAND);
 	}
 
-	private HBox buildHBox(Node... nodes){
-		HBox topMenu = new HBox(10, effectsLabel, effectsRow);
-		topMenu.setPadding(new Insets(5));
-		topMenu.setStyle("-fx-background-color: #EEEEEE");
-		return topMenu;
-	}
-
-	private void initToggleButtons(ToggleButton[] buttons, ToggleGroup group){
-		for (ToggleButton button : buttons) {
-			button.setMinWidth(90);
-			button.setPrefWidth(90);
-			button.setToggleGroup(group);
+	private void initPanelButtons(Button... buttons){
+		for(Button button : buttons){
+			button.getStyleClass().add("panel-button");
+			button.setMaxWidth(Double.MAX_VALUE);
 			button.setCursor(Cursor.HAND);
 		}
 	}
 
-	private VBox buildVBox(Node... nodes){
-		VBox box = new VBox(10);
-		box.setPadding(new Insets(5));
-		box.setStyle("-fx-background-color: #CCCCCC");
-		box.setPrefWidth(120);
-		box.setFillWidth(false);
-		box.setMinHeight(300);
-		for (Node node : nodes) {
-			box.getChildren().add(node);
-			box.getChildren().add(new Separator());
-		}
-		return box;
+	private Label createSectionLabel(String text){
+		Label label = new Label(text);
+		label.getStyleClass().add("section-label");
+		return label;
 	}
 
-	private Label createTitleLabel(String text){
-		Label label = new Label(text);
-		label.setStyle("-fx-font-weight: bold; -fx-padding: 0 0 5 0;");
-		return label;
+	private Separator createToolSeparator(){
+		Separator separator = new Separator();
+		separator.getStyleClass().add("tool-separator");
+		return separator;
+	}
+
+	/** Ubica dos botones en una misma fila, repartiendo el ancho en partes iguales. */
+	private HBox createButtonPair(Button left, Button right){
+		HBox row = new HBox(6, left, right);
+		for(Button button : List.of(left, right)){
+			button.setPrefWidth(0);
+			HBox.setHgrow(button, Priority.ALWAYS);
+		}
+		return row;
+	}
+
+	private VBox buildToolPanel(){
+		VBox panel = new VBox(selectionButton, createSectionLabel("Figuras"),
+				rectangleButton, squareButton, circleButton, ellipseButton,
+				createToolSeparator(), deleteButton);
+		panel.getStyleClass().add("tool-panel");
+		panel.setPrefWidth(140);
+		panel.setMinWidth(140);
+		return panel;
+	}
+
+	private ScrollPane buildPropertiesPanel(){
+		VBox panel = new VBox(createSectionLabel("Relleno"), fillColorPicker,
+				createSectionLabel("Borde"), borderStyleChooser,
+				createSectionLabel("Formato"), createButtonPair(copyFormatButton, pasteFormatButton),
+				createSectionLabel("Efectos"), lightenCheckbox, darkenCheckbox, mirrorHCheckbox, mirrorVCheckbox,
+				createSectionLabel("Operaciones"), divideByLengthButton, divideByHeightButton,
+				createButtonPair(multiplyButton, moveToButton));
+		panel.getStyleClass().add("properties-panel");
+
+		ScrollPane scroll = new ScrollPane(panel);
+		scroll.getStyleClass().add("properties-scroll");
+		scroll.setFitToWidth(true);
+		scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+		scroll.setPrefWidth(224);
+		scroll.setMinWidth(224);
+		return scroll;
+	}
+
+	private StackPane buildWorkspace(){
+		StackPane sheet = new StackPane(canvas);
+		sheet.getStyleClass().add("canvas-sheet");
+		sheet.setMinSize(0, 0);
+		/** Se descuenta el borde de 1px de la hoja a cada lado. */
+		canvas.widthProperty().bind(Bindings.max(0, sheet.widthProperty().subtract(2)));
+		canvas.heightProperty().bind(Bindings.max(0, sheet.heightProperty().subtract(2)));
+		canvas.widthProperty().addListener(evt -> redrawCanvas());
+		canvas.heightProperty().addListener(evt -> redrawCanvas());
+
+		StackPane workspace = new StackPane(sheet);
+		workspace.getStyleClass().add("workspace");
+		workspace.setMinSize(0, 0);
+		return workspace;
 	}
 
 	/**
@@ -129,35 +165,27 @@ public class PaintPane extends BorderPane{
 		initializeEffectMap();
 		initializeFigureFactories();
 
-		ToggleButton[] toolsLeft = {selectionButton, rectangleButton, circleButton, squareButton, ellipseButton, deleteButton};
-		ToggleButton[] toolsRight = {divideByLengthButton, divideByHeightButton, multiplyButton, moveToButton};
-
-		/** Inicializa botones de la barra izquierda. */
-		initToggleButtons(toolsLeft, new ToggleGroup());
-
-		/** Inicializa botones de la barra derecha. */
-		initToggleButtons(toolsRight, new ToggleGroup());
-
+		ToggleGroup tools = new ToggleGroup();
+		for(ToggleButton button : List.of(selectionButton, rectangleButton, squareButton, circleButton, ellipseButton)){
+			button.setToggleGroup(tools);
+		}
+		initToolButton(selectionButton, ToolIcon.SELECT);
+		initToolButton(rectangleButton, ToolIcon.RECTANGLE);
+		initToolButton(squareButton, ToolIcon.SQUARE);
+		initToolButton(circleButton, ToolIcon.CIRCLE);
+		initToolButton(ellipseButton, ToolIcon.ELLIPSE);
+		initToolButton(deleteButton, ToolIcon.DELETE);
+		deleteButton.getStyleClass().add("danger-button");
 		selectionButton.setSelected(true);
+
+		initPanelButtons(copyFormatButton, pasteFormatButton, divideByLengthButton, divideByHeightButton,
+				multiplyButton, moveToButton);
+		pasteFormatButton.setDisable(true);
 
 		borderStyleChooser.getItems().addAll(Border.values());
 		borderStyleChooser.setValue(Border.NORMAL);
-		borderStyleChooser.setMinWidth(90);
-
-		copyFormatButton.setMinWidth(90);
-		pasteFormatButton.setMinWidth(90);
-		pasteFormatButton.setDisable(true);
-
-		fillColorPicker.setMinWidth(90);
-
-		VBox buttonsBoxLeft = buildVBox(selectionButton,
-				new VBox(rectangleButton, circleButton, squareButton, ellipseButton, deleteButton),
-				borderStyleChooser, fillColorPicker, copyFormatButton, pasteFormatButton);
-
-		VBox buttonsBoxRight = buildVBox(createTitleLabel("Operaciones:"), new VBox(divideByLengthButton, divideByHeightButton),
-				multiplyButton, moveToButton);
-
-		HBox buttonsTopBox = buildHBox(effectsLabel, effectsRow);
+		borderStyleChooser.setMaxWidth(Double.MAX_VALUE);
+		fillColorPicker.setMaxWidth(Double.MAX_VALUE);
 
 		canvas.setOnMousePressed(this::onMousePressed);
 		canvas.setOnMouseReleased(this::onMouseRelease);
@@ -181,21 +209,10 @@ public class PaintPane extends BorderPane{
 		multiplyButton.setOnAction(event -> onMultiply());
 		moveToButton.setOnAction(event -> onMoveTo());
 
-		setLeft(buttonsBoxLeft);
-		setRight(buttonsBoxRight);
-		buttonsTopBox.setAlignment(Pos.CENTER);
-		setTop(buttonsTopBox);
-		setBottom(statusPane);
-		StackPane canvasWrapper = new StackPane(canvas);
-		canvasWrapper.setMinSize(0, 0);
-		statusPane.setMinHeight(30);
+		setLeft(buildToolPanel());
+		setCenter(buildWorkspace());
+		setRight(buildPropertiesPanel());
 		setMinSize(600, 400);
-
-		canvas.widthProperty().bind(canvasWrapper.widthProperty());
-		canvas.heightProperty().bind(canvasWrapper.heightProperty());
-		canvas.widthProperty().addListener(evt -> redrawCanvas());
-		canvas.heightProperty().addListener(evt -> redrawCanvas());
-		setCenter(canvasWrapper);
 	}
 
 	/**
@@ -205,6 +222,7 @@ public class PaintPane extends BorderPane{
 	 */
 	private void errorDialog(String s){
 		Alert alert = new Alert(Alert.AlertType.ERROR);
+		Theme.apply(alert, getScene().getWindow());
 		alert.setTitle("¡ERROR!");
 		alert.setHeaderText(null);
 		alert.setContentText(s);
@@ -233,9 +251,10 @@ public class PaintPane extends BorderPane{
 			return;
 		}
 		TextInputDialog dialog = new TextInputDialog();
+		Theme.apply(dialog, getScene().getWindow());
 		dialog.setTitle("Dividir a lo ancho");
 		dialog.setHeaderText(null);
-		dialog.setContentText("Ingrese cant. de divisiones:");
+		dialog.setContentText("Ingrese cantidad de divisiones...");
 		Optional<String> result = dialog.showAndWait();
 		result.ifPresent(nStr -> {
 			try{
@@ -259,6 +278,7 @@ public class PaintPane extends BorderPane{
 			return;
 		}
 		TextInputDialog dialog = new TextInputDialog();
+		Theme.apply(dialog, getScene().getWindow());
 		dialog.setTitle("Dividir a lo alto");
 		dialog.setHeaderText(null);
 		dialog.setContentText("Ingrese cantidad de divisiones...");
@@ -285,6 +305,7 @@ public class PaintPane extends BorderPane{
 			return;
 		}
 		TextInputDialog dialog = new TextInputDialog();
+		Theme.apply(dialog, getScene().getWindow());
 		dialog.setTitle("Multiplicar figura");
 		dialog.setHeaderText(null);
 		dialog.setContentText("Ingrese la cantidad de copias...");
@@ -309,6 +330,7 @@ public class PaintPane extends BorderPane{
 			return;
 		}
 		TextInputDialog dialog = new TextInputDialog();
+		Theme.apply(dialog, getScene().getWindow());
 		dialog.setTitle("Trasladar figura");
 		dialog.setHeaderText(null);
 		dialog.setContentText("Ingrese las coordenadas [X, Y]...");
@@ -423,31 +445,48 @@ public class PaintPane extends BorderPane{
 	}
 
 	/**
+	 * Crea la figura de la herramienta activa con el relleno y el borde elegidos.
+	 * Se usan copias de los puntos porque algunas figuras modifican los que reciben.
+	 *
+	 * @param start 	Punto donde se presionó el click.
+	 * @param end 		Punto actual del ratón.
+	 * @return 			La figura creada, o null si no hay una herramienta de figura activa.
+	 */
+	private Figure createFigure(Point start, Point end){
+		for(Map.Entry<ToggleButton, FigureFactory> entry : figureFactories.entrySet()){
+			if(entry.getKey().isSelected()){
+				return entry.getValue().create(start.clone(), end.clone(), selectedColor(), borderStyleChooser.getValue());
+			}
+		}
+		return null;
+	}
+
+	private Color selectedColor(){
+		javafx.scene.paint.Color color = fillColorPicker.getValue();
+		return new Color((int) (color.getRed() * 255), (int) (color.getGreen() * 255), (int) (color.getBlue() * 255), color.getOpacity());
+	}
+
+	private EnumSet<EffectType> selectedEffects(){
+		EnumSet<EffectType> effects = EnumSet.noneOf(EffectType.class);
+		for(Map.Entry<CheckBox, EffectType> entry : effectMap.entrySet()){
+			if(entry.getKey().isSelected()){
+				effects.add(entry.getValue());
+			}
+		}
+		return effects;
+	}
+
+	/**
 	 * Maneja eventos de liberación del click, creando una nueva figura.
 	 *
 	 * @param event 	Coordenadas de donde se libera el click.
 	 */
 	private void onMouseRelease(MouseEvent event){
-		Point endPoint = new Point(event.getX(), event.getY());
+		previewFigure = null;
 		if(selectionButton.isSelected() || startPoint == null){
 			return;
 		}
-
-		Figure newFigure = null;
-		Color actualColor = new Color((int) (fillColorPicker.getValue().getRed() * 255), (int) (fillColorPicker.getValue().getGreen() * 255),
-				(int) (fillColorPicker.getValue().getBlue() * 255), fillColorPicker.getValue().getOpacity());
-		Border actualBorderStyle = borderStyleChooser.getValue();
-		boolean found = false;
-		Iterator<Map.Entry<ToggleButton, FigureFactory>> it = figureFactories.entrySet().iterator();
-
-		while(!found && it.hasNext()){
-			Map.Entry<ToggleButton, FigureFactory> aux = it.next();
-			if(aux.getKey().isSelected()){
-				newFigure = aux.getValue().create(startPoint, endPoint, actualColor, actualBorderStyle);
-				found = true;
-			}
-		}
-
+		Figure newFigure = createFigure(startPoint, new Point(event.getX(), event.getY()));
 		if(newFigure != null){
 			canvasState.addFigure(newFigure, lightenCheckbox.isSelected(), darkenCheckbox.isSelected(),
 					mirrorHCheckbox.isSelected(), mirrorVCheckbox.isSelected());
@@ -469,11 +508,21 @@ public class PaintPane extends BorderPane{
 	}
 
 	/**
-	 * Maneja eventos de arrastre sobre el lienzo, moviendo la figura seleccionada.
+	 * Maneja eventos de arrastre sobre el lienzo: mueve la figura seleccionada o,
+	 * con una herramienta de figura activa, muestra la vista previa.
 	 *
 	 * @param event 	Coordenadas del arrastre.
 	 */
 	private void onMouseDragged(MouseEvent event){
+		if(!selectionButton.isSelected() && startPoint != null){
+			Figure figure = createFigure(startPoint, new Point(event.getX(), event.getY()));
+			previewFigure = figure == null ? null : new CanvasFigure(figure, selectedEffects());
+			if(previewFigure != null){
+				statusPane.updateStatus(previewFigure.toString());
+			}
+			redrawCanvas();
+			return;
+		}
 		if(selectionButton.isSelected() && selectedFigure != null && startPoint != null){
 			Point eventPoint = new Point(event.getX(), event.getY());
 			double dx = eventPoint.getX() - startPoint.getX();
@@ -489,7 +538,7 @@ public class PaintPane extends BorderPane{
 	 * Elimina la figura seleccionada del lienzo.
 	 */
 	private void onDeleteButton(){
-		if(selectedFigure != null){
+		if(checkForSelectedFigure()){
 			canvasState.deleteFigure(selectedFigure);
 			selectedFigure = null;
 			redrawCanvas();
@@ -524,8 +573,7 @@ public class PaintPane extends BorderPane{
 
 	private void onChangeFigureProperty(){
 		if(selectedFigure != null){
-			selectedFigure.setFillColor(new Color((int) (fillColorPicker.getValue().getRed() * 255), (int) (fillColorPicker.getValue().getGreen() * 255),
-					(int) (fillColorPicker.getValue().getBlue() * 255), fillColorPicker.getValue().getOpacity()));
+			selectedFigure.setFillColor(selectedColor());
 			selectedFigure.setBorder(borderStyleChooser.getValue());
 			redrawCanvas();
 		}
@@ -550,6 +598,9 @@ public class PaintPane extends BorderPane{
 		for(CanvasFigure figure : canvasState){
 			boolean isSelected = figure.equals(selectedFigure);
 			figure.draw(dc, isSelected);
+		}
+		if(previewFigure != null){
+			previewFigure.draw(dc, false);
 		}
 	}
 }

@@ -26,6 +26,7 @@ public class AppMenuBar extends MenuBar{
 
     private void confirmExit(){
         Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
+        Theme.apply(alert, getScene().getWindow());
         alert.setTitle("Salir");
         alert.setHeaderText("Salir de la aplicación");
         alert.setContentText("¿Está seguro que desea salir de la aplicación?");
@@ -36,6 +37,7 @@ public class AppMenuBar extends MenuBar{
 
     private void showAboutDialog(){
         Alert alert = new Alert(Alert.AlertType.INFORMATION);
+        Theme.apply(alert, getScene().getWindow());
         alert.setTitle("Acerca De");
         alert.setHeaderText(null);
         alert.setContentText("Trabajo Final de Programación Orientada a Objetos. Julio 2025");

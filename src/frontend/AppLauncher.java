@@ -14,7 +14,9 @@ public class AppLauncher extends Application{
 	public void start(Stage primaryStage){
 		CanvasState canvasState = new CanvasState();
 		MainFrame frame = new MainFrame(canvasState);
-		Scene scene = new Scene(frame);
+		Scene scene = new Scene(frame, 1100, 720);
+		Theme.apply(scene);
+		primaryStage.setTitle("Paint JavaFX");
 		primaryStage.setMinWidth(800);
 		primaryStage.setMinHeight(600);
 		primaryStage.setResizable(true);

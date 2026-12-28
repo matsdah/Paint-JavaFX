@@ -1,0 +1,305 @@
+/* Tema claro de Paint JavaFX. */
+
+.root {
+    -app-background: #eef0f4;
+    -app-panel: #ffffff;
+    -app-field: #f3f4f7;
+    -app-field-hover: #e8eaf0;
+    -app-line: #dfe2e8;
+    -app-text: #1f2430;
+    -app-text-soft: #5b6372;
+    -app-accent: #4f46e5;
+    -app-accent-soft: #e9e8fd;
+    -app-accent-text: #3730a3;
+    -app-danger: #b42318;
+    -app-danger-soft: #fdeceb;
+
+    -fx-font-family: "Segoe UI";
+    -fx-font-size: 13px;
+    -fx-background: -app-background;
+    -fx-background-color: -app-background;
+    -fx-accent: -app-accent;
+    -fx-focus-color: -app-accent;
+    -fx-faint-focus-color: transparent;
+    -fx-text-base-color: -app-text;
+}
+
+/* Menú */
+
+.menu-bar {
+    -fx-background-color: -app-line, -app-panel;
+    -fx-background-insets: 0, 0 0 1 0;
+    -fx-padding: 3 6 4 6;
+}
+
+.menu-bar > .container > .menu-button {
+    -fx-background-radius: 6;
+    -fx-padding: 3 8 3 8;
+}
+
+.menu-bar > .container > .menu-button > .label {
+    -fx-text-fill: -app-text;
+}
+
+.menu-bar > .container > .menu-button:hover,
+.menu-bar > .container > .menu-button:focused,
+.menu-bar > .container > .menu-button:showing {
+    -fx-background-color: -app-field-hover;
+}
+
+.context-menu {
+    -fx-background-color: -app-line, -app-panel;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 8, 7;
+    -fx-padding: 5;
+}
+
+.menu-item {
+    -fx-background-radius: 5;
+    -fx-padding: 5 10 5 10;
+}
+
+.menu-item:focused {
+    -fx-background-color: -app-accent-soft;
+}
+
+.menu-item > .label,
+.menu-item:focused > .label {
+    -fx-text-fill: -app-text;
+}
+
+.radio-menu-item:checked > .left-container > .radio,
+.radio-menu-item:focused:checked > .left-container > .radio {
+    -fx-background-color: -app-accent;
+}
+
+.color-palette {
+    -fx-background-color: -app-line, -app-panel;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 8, 7;
+}
+
+.color-palette .hyperlink {
+    -fx-text-fill: -app-accent-text;
+}
+
+/* Paneles laterales */
+
+.tool-panel {
+    -fx-background-color: -app-line, -app-panel;
+    -fx-background-insets: 0, 0 1 0 0;
+    -fx-padding: 12 10 12 10;
+    -fx-spacing: 3;
+}
+
+.properties-scroll {
+    -fx-background-color: -app-line, -app-panel;
+    -fx-background-insets: 0, 0 0 0 1;
+    -fx-padding: 0 0 0 1;
+}
+
+.properties-scroll > .viewport {
+    -fx-background-color: -app-panel;
+}
+
+.properties-panel {
+    -fx-background-color: -app-panel;
+    -fx-padding: 8 14 12 14;
+    -fx-spacing: 6;
+}
+
+.section-label {
+    -fx-text-fill: -app-text-soft;
+    -fx-font-size: 12px;
+    -fx-padding: 6 0 0 0;
+}
+
+.tool-panel > .section-label {
+    -fx-padding: 8 0 2 8;
+}
+
+.tool-separator {
+    -fx-padding: 6 0 6 0;
+}
+
+.tool-separator > .line {
+    -fx-border-color: -app-line transparent transparent transparent;
+    -fx-border-insets: 0;
+}
+
+/* Herramientas */
+
+.tool-button {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-background-radius: 7;
+    -fx-border-color: transparent;
+    -fx-border-radius: 7;
+    -fx-padding: 6 8 6 8;
+    -fx-alignment: center-left;
+    -fx-graphic-text-gap: 9;
+    -fx-text-fill: -app-text;
+}
+
+.tool-button:hover {
+    -fx-background-color: -app-field-hover;
+}
+
+.tool-button:selected {
+    -fx-background-color: -app-accent-soft;
+    -fx-text-fill: -app-accent-text;
+    -fx-font-weight: bold;
+}
+
+.tool-button:focus-visible {
+    -fx-border-color: -app-accent;
+}
+
+.tool-icon {
+    -fx-fill: transparent;
+    -fx-stroke: -app-text;
+    -fx-stroke-width: 1.4;
+    -fx-stroke-line-cap: round;
+    -fx-stroke-line-join: round;
+}
+
+.tool-button:selected .tool-icon {
+    -fx-stroke: -app-accent-text;
+}
+
+.danger-button {
+    -fx-text-fill: -app-danger;
+}
+
+.danger-button .tool-icon {
+    -fx-stroke: -app-danger;
+}
+
+.danger-button:hover {
+    -fx-background-color: -app-danger-soft;
+}
+
+/* Controles */
+
+.panel-button,
+.choice-box,
+.color-picker,
+.text-field,
+.dialog-pane > .button-bar > .container > .button {
+    -fx-background-color: -app-line, -app-field;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 7, 6;
+    -fx-text-fill: -app-text;
+}
+
+.panel-button {
+    -fx-padding: 6 8 6 8;
+}
+
+.panel-button:hover,
+.choice-box:hover,
+.color-picker:hover,
+.dialog-pane > .button-bar > .container > .button:hover {
+    -fx-background-color: -app-line, -app-field-hover;
+}
+
+.panel-button:armed {
+    -fx-background-color: -app-accent, -app-accent-soft;
+}
+
+.panel-button:focus-visible,
+.choice-box:focus-visible,
+.color-picker:focus-visible,
+.text-field:focused,
+.dialog-pane > .button-bar > .container > .button:focus-visible {
+    -fx-background-color: -app-accent, -app-panel;
+}
+
+.color-picker > .label {
+    -fx-text-fill: -app-text;
+}
+
+.check-box {
+    -fx-text-fill: -app-text;
+    -fx-label-padding: 0 0 0 7;
+}
+
+.check-box > .box {
+    -fx-background-color: -app-text-soft, -app-panel;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 4, 3;
+    -fx-padding: 2;
+}
+
+.check-box:hover > .box,
+.check-box:focus-visible > .box {
+    -fx-background-color: -app-accent, -app-panel;
+}
+
+.check-box:selected > .box {
+    -fx-background-color: -app-accent, -app-accent;
+}
+
+.check-box:selected > .box > .mark {
+    -fx-background-color: white;
+}
+
+/* Lienzo */
+
+.workspace {
+    -fx-background-color: -app-background;
+    -fx-padding: 16;
+}
+
+.canvas-sheet {
+    -fx-background-color: -app-line, white;
+    -fx-background-insets: 0, 1;
+}
+
+/* Barra de estado */
+
+.status-bar {
+    -fx-background-color: -app-line, -app-panel;
+    -fx-background-insets: 0, 1 0 0 0;
+    -fx-padding: 6 14 6 14;
+}
+
+.status-bar > .label {
+    -fx-text-fill: -app-text-soft;
+    -fx-font-size: 12px;
+}
+
+/* Diálogos */
+
+.dialog-pane {
+    -fx-background-color: -app-panel;
+}
+
+.dialog-pane > .button-bar > .container {
+    -fx-background-color: -app-panel;
+}
+
+.dialog-pane:header .header-panel {
+    -fx-background-color: -app-panel;
+}
+
+.dialog-pane:header .header-panel .label {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+}
+
+.dialog-pane > .button-bar > .container > .button {
+    -fx-padding: 6 16 6 16;
+}
+
+.dialog-pane > .button-bar > .container > .button:default {
+    -fx-background-color: -app-accent;
+    -fx-background-insets: 0;
+    -fx-background-radius: 7;
+    -fx-text-fill: white;
+}
+
+.dialog-pane > .button-bar > .container > .button:default:hover,
+.dialog-pane > .button-bar > .container > .button:default:focus-visible {
+    -fx-background-color: -app-accent-text;
+}

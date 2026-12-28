@@ -2,13 +2,13 @@
 
 Una aplicación para dibujar figuras geométricas, escrita en Java. La lógica de las figuras está separada por completo de JavaFX: el modelo no conoce la interfaz gráfica.
 
-![Paint JavaFX con cuatro figuras, una aclarada y otra oscurecida](docs/screenshot.png)
+![Paint JavaFX con cuatro figuras, una aclarada y otra con borde punteado](docs/screenshot.png)
 
 Trabajo práctico de Programación Orientada a Objetos, [ITBA](https://www.itba.edu.ar/).
 
 ## Funciones
 
-- **Dibujar** rectángulos, cuadrados, círculos y elipses.
+- **Dibujar** rectángulos, cuadrados, círculos y elipses, con vista previa mientras arrastrás.
 - **Editar:** seleccionar, mover, borrar y cambiar el color de relleno o el tipo de borde.
 - **Copiar el formato** de una figura a otra.
 - **Aplicar efectos:** aclarar, oscurecer y espejar en horizontal o vertical.
@@ -22,8 +22,11 @@ Definí `JAVAFX` con la ruta a la carpeta `lib` del SDK y después:
 
 ```bash
 javac --module-path "$JAVAFX" --add-modules javafx.controls -encoding UTF-8 -d build $(find src -name "*.java")
+cp src/frontend/styles.css build/src/frontend/
 java --module-path "$JAVAFX" --add-modules javafx.controls -cp build src.frontend.AppLauncher
 ```
+
+Si falta `styles.css` en `build`, la aplicación funciona igual, pero con el estilo por defecto de JavaFX.
 
 ## Arquitectura
 
@@ -31,7 +34,7 @@ java --module-path "$JAVAFX" --add-modules javafx.controls -cp build src.fronten
 | --- | --- |
 | `backend` | Estado del lienzo e interfaces que usan las figuras, como `Drawable` y `Movable` |
 | `backend/model` | Figuras, bordes, colores y efectos |
-| `frontend` | Ventana de JavaFX, herramientas y manejo del mouse |
+| `frontend` | Ventana de JavaFX, herramientas, estilos y manejo del mouse |
 
 Las figuras se dibujan a través de la interfaz `DrawingContext`. `JavaFXDrawingContext` es la única clase que traduce esas llamadas a JavaFX.
 
