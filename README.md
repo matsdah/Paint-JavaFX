@@ -35,11 +35,3 @@ Si falta `styles.css` en `build`, la aplicación funciona igual, pero con el est
 | `backend` | Estado del lienzo e interfaces que usan las figuras |
 | `backend/model` | Figuras, bordes, colores y efectos |
 | `frontend` | Ventana de JavaFX, herramientas, estilos y manejo del mouse |
-
-## Autores
-
-Mateo Andrioli, Santino Giambelluca, Franco Pedretti e Ignacio Andreotti.
-
-## Licencia
-
-[MIT](LICENSE.md)
