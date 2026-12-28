@@ -1,6 +1,6 @@
 # Paint JavaFX
 
-Una aplicación para dibujar figuras geométricas, escrita en Java. La lógica de las figuras está separada por completo de JavaFX: el modelo no conoce la interfaz gráfica.
+Una aplicación para dibujar figuras geométricas, escrita en Java. La lógica de las figuras está separada por completo de JavaFX (modelo agnóstico de la interfaz gráfica).
 
 ![Paint JavaFX con cuatro figuras, una aclarada y otra con borde punteado](docs/screenshot.png)
 
@@ -8,15 +8,15 @@ Trabajo práctico de Programación Orientada a Objetos, [ITBA](https://www.itba.
 
 ## Funciones
 
-- **Dibujar** rectángulos, cuadrados, círculos y elipses, con vista previa mientras arrastrás.
+- **Dibujar:** rectángulos, cuadrados, círculos y elipses, con vista previa mientras arrastrás.
 - **Editar:** seleccionar, mover, borrar y cambiar el color de relleno o el tipo de borde.
-- **Copiar el formato** de una figura a otra.
+- **Copiar formato:** de una figura a otra.
 - **Aplicar efectos:** aclarar, oscurecer y espejar en horizontal o vertical.
 - **Transformar:** dividir una figura a lo ancho o a lo alto, multiplicarla o trasladarla.
 
 ## Ejecutar
 
-Necesitás **JDK 25** y el [SDK de JavaFX](https://gluonhq.com/products/javafx/). El código ejecuta sentencias antes de `super(...)`, algo que las versiones anteriores de Java rechazan u ofrecen solo como vista previa.
+Necesitás **JDK 25** y el [SDK de JavaFX](https://gluonhq.com/products/javafx/).
 
 Definí `JAVAFX` con la ruta a la carpeta `lib` del SDK y después:
 
@@ -32,11 +32,9 @@ Si falta `styles.css` en `build`, la aplicación funciona igual, pero con el est
 
 | Paquete | Responsabilidad |
 | --- | --- |
-| `backend` | Estado del lienzo e interfaces que usan las figuras, como `Drawable` y `Movable` |
+| `backend` | Estado del lienzo e interfaces que usan las figuras |
 | `backend/model` | Figuras, bordes, colores y efectos |
 | `frontend` | Ventana de JavaFX, herramientas, estilos y manejo del mouse |
-
-Las figuras se dibujan a través de la interfaz `DrawingContext`. `JavaFXDrawingContext` es la única clase que traduce esas llamadas a JavaFX.
 
 ## Autores
 
